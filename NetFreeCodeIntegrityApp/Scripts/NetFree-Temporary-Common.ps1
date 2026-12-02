@@ -67,7 +67,7 @@ function Get-NfTargets {
 function Get-NfInventory {
     $lines = @('' | & $script:CiTool -lp 2>&1)
     $exitCode = $LASTEXITCODE
-    if ($exitCode -ne 0) { throw "CiTool -lp failed with exit code $exitCode: $($lines -join ' | ')" }
+    if ($exitCode -ne 0) { throw "CiTool -lp failed with exit code ${exitCode}: $($lines -join ' | ')" }
     [pscustomobject]@{ ExitCode = $exitCode; Lines = $lines; Text = ($lines -join "`r`n") }
 }
 
