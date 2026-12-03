@@ -13,7 +13,9 @@ $CiLog = 'Microsoft-Windows-CodeIntegrity/Operational'
 function Write-NfLog {
     param([string]$Message, [string]$Level = 'INFO')
     $line = '[{0}] [{1}] {2}' -f (Get-Date -Format 's'), $Level, $Message
-    $line | Tee-Object -FilePath $Log -Append
+    # Preserve visible console output and the persistent log without returning
+    # the log line through PowerShell's success-output pipeline.
+    $line | Tee-Object -FilePath $Log -Append | Write-Host
 }
 
 function Invoke-NfStage {
