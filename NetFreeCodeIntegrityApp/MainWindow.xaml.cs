@@ -31,7 +31,7 @@ public partial class MainWindow : Window
 
     static string Extract()
     {
-        var root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "NetFreeCodeIntegrityLab", "Scripts", "1.0.1");
+        var root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "NetFreeCodeIntegrityLab", "Scripts", "1.0.2");
         Directory.CreateDirectory(root);
         var assembly = Assembly.GetExecutingAssembly();
         const string prefix = "NetFreeCodeIntegrityLab.Scripts.";
