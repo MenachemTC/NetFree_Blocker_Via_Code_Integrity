@@ -64,7 +64,7 @@ jobs:
           $project = 'NetFreeCodeIntegrityApp/NetFreeCodeIntegrityApp.csproj'
           for ($attempt = 1; $attempt -le 3; $attempt++) {
             Write-Host "Restore attempt $attempt of 3"
-            dotnet restore $project -r win-x64 --disable-parallel --source https://<scrubbed-url-domain>/v3/index.json
+            dotnet restore $project -r win-x64 --disable-parallel
             if ($LASTEXITCODE -eq 0) { exit 0 }
             if ($attempt -lt 3) {
               dotnet nuget locals http-cache --clear
