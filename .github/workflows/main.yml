@@ -1,68 +1,10 @@
 name: Build NetFree WiFree3 Code Integrity Lab
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['NetFreeCodeIntegrityApp/**', '.github/workflows/build-windows.yml', '.github/build-trigger.txt']
-  pull_request:
-    branches: [main]
-    paths: ['NetFreeCodeIntegrityApp/**', '.github/workflows/build-windows.yml']
 permissions:
   contents: read
-concurrency:
-  group: netfree-wifree3-code-integrity-${{ github.ref }}
-  cancel-in-progress: true
 jobs:
-  build:
-    runs-on: windows-latest
-    timeout-minutes: 20
+  note:
+    runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: '10.0.x'
-      - name: Validate source files
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $required = @(
-            'NetFreeCodeIntegrityApp/App.xaml',
-            'NetFreeCodeIntegrityApp/App.xaml.cs',
-            'NetFreeCodeIntegrityApp/MainWindow.xaml',
-            'NetFreeCodeIntegrityApp/MainWindow.xaml.cs',
-            'NetFreeCodeIntegrityApp/app.manifest',
-            'NetFreeCodeIntegrityApp/NetFreeCodeIntegrityApp.csproj',
-            'NetFreeCodeIntegrityApp/Scripts/NetFree-Temporary-Common.ps1',
-            'NetFreeCodeIntegrityApp/Scripts/NetFree-Temporary-DryRun.ps1',
-            'NetFreeCodeIntegrityApp/Scripts/NetFree-Temporary-Start.ps1',
-            'NetFreeCodeIntegrityApp/Scripts/NetFree-Temporary-Status.ps1',
-            'NetFreeCodeIntegrityApp/Scripts/NetFree-Temporary-Reverse.ps1'
-          )
-          foreach ($file in $required) { if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { throw "Missing required file: $file" } }
-          [xml](Get-Content 'NetFreeCodeIntegrityApp/App.xaml' -Raw) | Out-Null
-          [xml](Get-Content 'NetFreeCodeIntegrityApp/MainWindow.xaml' -Raw) | Out-Null
-          [xml](Get-Content 'NetFreeCodeIntegrityApp/app.manifest' -Raw) | Out-Null
-          [xml](Get-Content 'NetFreeCodeIntegrityApp/NetFreeCodeIntegrityApp.csproj' -Raw) | Out-Null
-          Get-ChildItem 'NetFreeCodeIntegrityApp/Scripts/*.ps1' | ForEach-Object {
-            $tokens = $null
-            $errors = $null
-            [Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$tokens, [ref]$errors) | Out-Null
-            if ($errors.Count -gt 0) { throw "PowerShell parser errors in $($_.Name):`n$($errors | Out-String)" }
-          }
-      - name: Restore
-        run: dotnet restore NetFreeCodeIntegrityApp/NetFreeCodeIntegrityApp.csproj -r win-x64
-      - name: Publish
-        run: dotnet publish NetFreeCodeIntegrityApp/NetFreeCodeIntegrityApp.csproj -c Release -r win-x64 --self-contained true --no-restore -p:PublishSingleFile=true
-      - name: Verify executable
-        shell: pwsh
-        run: |
-          $exe = 'NetFreeCodeIntegrityApp/bin/Release/net10.0-windows/win-x64/publish/NetFreeCodeIntegrityLab.exe'
-          if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) { throw "Missing expected EXE: $exe" }
-          if ((Get-Item -LiteralPath $exe).Length -lt 1MB) { throw 'EXE is unexpectedly small.' }
-          Get-FileHash -LiteralPath $exe -Algorithm SHA256 | Format-List
-      - uses: actions/upload-artifact@v4
-        with:
-          name: NetFreeWiFree3CodeIntegrityLab-win-x64-${{ github.run_number }}
-          path: NetFreeCodeIntegrityApp/bin/Release/net10.0-windows/win-x64/publish/NetFreeCodeIntegrityLab.exe
-          if-no-files-found: error
-          retention-days: 30
+      - run: echo "Use build-windows.yml as the canonical automatic build workflow."
